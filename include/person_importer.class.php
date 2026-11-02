@@ -192,6 +192,7 @@ class Person_Importer
 
 		$custom_fields = [];
 		foreach (Person::getCustomFields() as $id => $detail) {
+			if (!Custom_Field::isFieldDataVisibleToCurrentUser($detail)) continue;
 			$custom_fields[self::_stringToKey($detail['name'])] = $id;
 		}
 
@@ -605,6 +606,7 @@ class Person_Importer
 		]);
 		$custom_fields = Person::getCustomFields();
 		foreach ($custom_fields as $field) {
+			if (!Custom_Field::isFieldDataVisibleToCurrentUser($field)) continue;
 			$header[] = self::_stringToKey($field['name']);
 		}
 		$header[] = 'note';
