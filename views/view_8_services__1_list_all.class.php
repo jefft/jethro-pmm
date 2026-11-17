@@ -616,7 +616,7 @@ class View_Services__List_All extends View
 							<?php print_widget('row_date['.$date.']', Array('type' => 'date', 'month_format' => 'M'), $date); ?>
 						</span>
 						<!-- Pencil icon (✎); clicking toggles between display and edit mode (see jethro.js) -->
-						<button type="button" class="service-date-edit-toggle" title="Edit date">&#9998;</button>
+						<button type="button" class="editbutton service-date-edit-toggle" title="Edit date">&#9998;</button>
 						<br />
 						<button type="button" name="delete_all_date" value="<?php echo $date; ?>" class="confirm-shift" title="Delete all services on this date">
 							<img src="<?php echo BASE_URL; ?>/resources/img/cross_red.png" />
@@ -773,7 +773,7 @@ class View_Services__List_All extends View
 			<tr>
 				<th>Texts</th>
 				<td>
-					<table class="expandable table-hover">
+					<table class="expandable deletable table-hover">
 					<?php
 					$readings = array_get($data, 'readings');
 					if (empty($readings)) {
@@ -785,7 +785,7 @@ class View_Services__List_All extends View
 							<td>
 								<input type="text" name="<?php echo $f_refs; ?>" class="bible-ref" value="<?php echo ents($this->_formatBible(array_get($reading, 'bible_ref', ''), FALSE)); ?>" />
 							</td>
-							<td class="bible-options">
+							<td class="bible-options expandable-delete-cell expandable-delete-cell-inline">
 
 								<label title="to be read" class="preserve-value">
 									R
@@ -807,7 +807,6 @@ class View_Services__List_All extends View
 
 								<img src="<?php echo BASE_URL; ?>/resources/img/arrow_up_thin_black.png" class="icon move-row-up" title="Move up" />
 								<img src="<?php echo BASE_URL; ?>/resources/img/arrow_down_thin_black.png" class="icon move-row-down" title="Move down" />
-								&nbsp;
 							</td>
 						</tr>
 						<?php

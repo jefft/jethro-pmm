@@ -1,6 +1,5 @@
 <?php
 use \DrewM\MailChimp\MailChimp;
-require_once 'vendor/autoload.php';
 
 class View__Send_MC_Campaign extends View
 {
@@ -206,7 +205,7 @@ class View__Send_MC_Campaign extends View
 			<div class="control-group">
 				<label class="control-label">Attachments</label>
 				<div class="controls">
-					<table class="expandable">
+					<table class="expandable deletable">
 						<tr>
 							<td><input name="attachment[]" type="file" />
 						</tr>

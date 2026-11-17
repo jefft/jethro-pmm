@@ -5,7 +5,8 @@ include_once 'db_objects/service.class.php';
 class Roster_View extends DB_Object
 {
 	private $_members = Array();
-	private $_members_to_set = Array();
+	/** @var list<string>|null */
+	private $_members_to_set = NULL;
 
 	protected $_load_permission_level = NULL;
 	protected $_save_permission_level = PERM_MANAGEROSTERS;
@@ -144,7 +145,7 @@ class Roster_View extends DB_Object
 						}).change();
 				});
 				</script>
-				<table class="no-padding middle expandable">
+				<table class="no-padding middle expandable deletable" data-expandable-key="select[name='members[]']:enabled">
 				<?php
 				$members_to_print = $this->_members + Array(-1 => Array(
 					'role_id' => 0,
@@ -211,11 +212,10 @@ class Roster_View extends DB_Object
 							?>
 							</select>
 						</td>
-						<td class="nowrap">
-
+						<td class="expandable-delete-cell">
+							<?php /* Its own column keeps every row's arrows and × aligned. */ ?>
 							<img src="<?php echo BASE_URL; ?>/resources/img/arrow_up_thin_black.png" class="icon move-row-up" title="Move this role up" />
 							<img src="<?php echo BASE_URL; ?>/resources/img/arrow_down_thin_black.png" class="icon move-row-down" title="Move this role down" />
-							<img src="<?php echo BASE_URL; ?>/resources/img/cross_red.png" class="icon delete-row" title="Delete this role from the list" />
 						</td>
 					</tr>
 					<?php
@@ -252,20 +252,20 @@ class Roster_View extends DB_Object
 	function save()
 	{
 		$res = parent::save();
-		$this->_saveMemberRoles();
+		if ($res) $this->_saveMemberRoles();
 		return $res;
 	}
 
 	function create()
 	{
 		$res = parent::create();
-		$this->_saveMemberRoles();
+		if ($res) $this->_saveMemberRoles();
 		return $res;
 	}
 
 	function _saveMemberRoles()
 	{
-		if (!empty($this->_members_to_set)) {
+		if ($this->_members_to_set !== NULL) {
 			$sql = 'DELETE FROM roster_view_role_membership WHERE roster_view_id = '.(int)$this->id;
 			$q = $GLOBALS['db']->query($sql);
 			$sql = 'DELETE FROM roster_view_service_field WHERE roster_view_id = '.(int)$this->id;
@@ -296,7 +296,7 @@ class Roster_View extends DB_Object
 				$q = $GLOBALS['db']->query($sql);
 			}
 
-			$this->_members_to_set = Array();
+			$this->_members_to_set = NULL;
 			$this->load($this->id);
 		}
 	}
@@ -596,7 +596,7 @@ class Roster_View extends DB_Object
 						echo ' <span class="label label-important" title="Planned absence: '.ents($asn['absence_comment']).'">!</i></span>';
 					}
 					if (('' === $asn['email'])) echo ' <img class="visible-desktop" src="'.BASE_URL.'/resources/img/no_email.png" title="No Email Address" />';
-					if (('' === $asn['mobile']) && SMS_Sender::canSend()) {
+					if (('' === $asn['mobile']) && Jethro\Sms\canSendSms()) {
 						echo ' <img class="visible-desktop" src="'.BASE_URL.'/resources/img/no_phone.png" title="No Mobile" />';
 					}
 					echo '</span>';
@@ -717,8 +717,6 @@ class Roster_View extends DB_Object
 			<?php
 		}
 		if (!$public) {
-			require_once 'include/sms_sender.class.php';
-			SMS_Sender::printModal();
 			?>
 			<div id="choose-assignee-modal" class="modal hide fade" role="dialog" aria-hidden="true">
 				<div class="modal-header">
@@ -779,7 +777,7 @@ class Roster_View extends DB_Object
 									}
 								}
 							}
-							if (!empty($emails) || (!empty($mobiles) && SMS_Sender::canSend())) {
+							if ($emails !== [] || ($mobiles !== [] && Jethro\Sms\canSendSms())) {
 								echo '<br />';
 							}
 							if (!empty($emails)) {
@@ -789,7 +787,7 @@ class Roster_View extends DB_Object
 				                </div>
 								<?php
 							}
-							if (!empty($mobiles) && SMS_Sender::canSend()) {
+							if ($mobiles !== [] && Jethro\Sms\canSendSms()) {
 								?>
 								<div class="smallprint no-print">
 								  <a class="soft" href="#send-sms-modal" data-personid="<?php echo implode(',', array_unique($personids)); ?>" data-toggle="sms-modal" data-name="People Rostered on <?php echo format_date($date);?>" onclick="$(this).parents('tr:first').addClass('tblib-hover')">SMS&nbsp;All</a>
@@ -840,7 +838,7 @@ class Roster_View extends DB_Object
 										$n .= ' <a href="'.$href.'#rosters" class="label label-important" title="Planned absence: '.ents($vs['absence_comment']).'">!</i></a>';
 									}
 									if (('' === $vs['email'])) $n .= ' <img class="visible-desktop" src="'.BASE_URL.'/resources/img/no_email.png" title="No Email Address" />';
-									if (('' === $vs['mobile']) && SMS_Sender::canSend()) {
+									if (('' === $vs['mobile']) && Jethro\Sms\canSendSms()) {
 										$n .= ' <img class="visible-desktop" src="'.BASE_URL.'/resources/img/no_phone.png" title="No Mobile" />';
 					                }
 									$n .= '</span>';
